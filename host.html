@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hôte – Soirée photos</title>
+  <link rel="stylesheet" href="css/common.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+</head>
+<body>
+<main>
+  <main>
+  <section id="prep">
+    <h1>📸 Préparation de la partie</h1>
+    <p>Choisis tes photos (nom du fichier commençant par l'année, ex. <code>2015_noel.jpg</code>).</p>
+    <input type="file" id="files" accept="image/*" multiple>
+    <label>&nbsp; Chrono par manche (secondes, 0 = sans) :
+      <input type="number" id="timer" value="30" min="0" max="120" style="width:70px">
+    </label>
+    <div id="status"></div>
+    <div class="grid" id="grid"></div>
+    <button id="create" disabled>Créer la partie</button>
+  </section>
+
+  <section id="lobby" class="hidden">
+    <h1>Rejoignez la partie !</h1>
+    <div class="lobby">
+      <div>
+        <div>Code :</div>
+        <div class="code" id="code"></div>
+        <div id="joinUrl"></div>
+      </div>
+      <div id="qr"></div>
+    </div>
+    <h2>Joueurs (<span id="count">0</span>)</h2>
+    <div class="players" id="players"></div>
+    <p><button id="start" disabled>Lancer la partie</button></p>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="topbar">
+      <span id="roundInfo"></span>
+      <span id="countdown"></span>
+      <span id="votes"></span>
+    </div>
+    <img id="photo" class="photo" alt="">
+    <p><button id="skip">Passer à la suite</button></p>
+  </section>
+
+  <section id="reveal" class="hidden">
+  <div class="topbar">
+    <span id="rvInfo"></span>
+    <span>Vraie année : <span id="rvYear" class="bigyear"></span></span>
+  </div>
+  <div class="reveal-layout">
+    <img id="rvPhoto" class="photo" alt="">
+    <div id="rvRows" class="rows"></div>
+  </div>
+  <p><button id="rvNext">Suivant</button></p>
+</section>
+
+<section id="podium" class="hidden">
+  <h1>🏆 Podium final</h1>
+  <ol id="podiumList" class="podium"></ol>
+</section>
+</main>
+<script type="module" src="js/host.js"></script>
+</body>
+</html>

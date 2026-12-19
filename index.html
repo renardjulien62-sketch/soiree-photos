@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soirée photos</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/play.css">
+</head>
+<body>
+<main class="narrow">
+  <h1>📸 Soirée photos</h1>
+  <form id="f">
+    <label>Code de la partie</label>
+    <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+    <button type="submit">Rejoindre</button>
+  </form>
+  <p class="muted"><a href="host.html">Je suis l'hôte (écran TV)</a></p>
+</main>
+<script>
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const c = document.getElementById("code").value.trim().toUpperCase();
+    if (c) location.href = "play.html?code=" + encodeURIComponent(c);
+  });
+</script>
+</body>
+</html>

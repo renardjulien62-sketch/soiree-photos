@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests scoring</title>
+<pre id="out"></pre>
+<script type="module">
+import { points } from "../js/scoring.js";
+const P = 23;
+const cases = [
+  // [écart, r, attendu]
+  [0, 23, 300], [1, 23, 110], [2, 23, 61], [5, 23, 10],
+  [0, 12, 188], [1, 12, 69],  [2, 12, 38], [5, 12, 6],
+  [0, 2, 85],   [1, 2, 31],   [2, 2, 17],  [5, 2, 3]
+];
+let ok = true, txt = "";
+for (const [d, r, exp] of cases) {
+  const got = points(2000 + d, 2000, r, P);
+  const pass = got === exp; ok = ok && pass;
+  txt += `${pass ? "OK  " : "FAIL"} écart ${d}, r=${r} → ${got} (attendu ${exp})\n`;
+}
+document.getElementById("out").textContent = txt + (ok ? "\nTout est bon" : "\nIl y a des erreurs");
+</script>

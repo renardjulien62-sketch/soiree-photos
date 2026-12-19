@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Joueur – Soirée photos</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/play.css">
+</head>
+<body>
+<main class="narrow">
+  <div id="err" class="err"></div>
+
+  <section id="s-code" class="hidden">
+    <h1>Code de la partie</h1>
+    <input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+    <button id="codeBtn">Continuer</button>
+  </section>
+
+  <section id="s-name" class="hidden">
+    <h1>Ton pseudo</h1>
+    <input id="nameIn" maxlength="16" autocomplete="off" placeholder="Ex. Mamie">
+    <button id="nameBtn">Rejoindre la partie</button>
+  </section>
+
+  <section id="s-game" class="hidden">
+  <h1 id="hello"></h1>
+  <p><span class="badge" id="phase"></span><span class="timer" id="timer"></span></p>
+  <p id="msg"></p>
+  <h3 id="yearsTitle">Tes années restantes (<span id="left"></span>)</h3>
+  <div class="years" id="years"></div>
+  <div class="sticky"><button id="voteBtn" class="hidden" disabled>Valider</button></div>
+</section>
+</main>
+<script type="module" src="js/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+:root { --bg:#0f1b2d; --card:#1b2c47; --text:#f4f1ea; --accent:#e63946; --ok:#2a9d8f; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+h1 { margin-top: 0; }
+button { font: inherit; padding: 12px 20px; border:0; border-radius: 10px; background: var(--accent); color:#fff; cursor:pointer; }
+button:disabled { opacity:.4; cursor:not-allowed; }
+.hidden { display:none; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:12px; margin:16px 0; }
+.card { background:var(--card); border-radius:10px; padding:8px; }
+.card img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; }
+.card input { width:100%; margin-top:6px; padding:6px; font:inherit; border-radius:6px; border:0; }
+.errors { color:#ffb3b3; } .okmsg { color:#9be3d7; }
+.code { font-size: 6rem; font-weight: 800; letter-spacing: .15em; }
+.lobby { display:flex; gap:40px; align-items:center; flex-wrap:wrap; }
+.players { display:flex; flex-wrap:wrap; gap:10px; }
+.chip { background:var(--card); padding:8px 14px; border-radius:20px; }
+.chip.off { opacity:.4; }
+.topbar { display:flex; justify-content:space-between; font-size:1.6rem; font-weight:700; margin-bottom:12px; }
+.photo { display:block; margin:0 auto; max-width:100%; max-height:75vh; border-radius:12px; }
+.bigyear { font-size: 3rem; color: #ffd166; }
+.reveal-layout { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.reveal-layout .photo { flex: 1 1 400px; max-height: 65vh; margin: 0; }
+.rows { flex: 1 1 280px; }
+.row { display: flex; justify-content: space-between; gap: 12px; background: var(--card); padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 1.3rem; }
+.row .pts { font-weight: 800; }
+.row.exact { outline: 2px solid #ffd166; }
+.podium { list-style: none; padding: 0; max-width: 600px; }
+.podium li { display: flex; justify-content: space-between; background: var(--card); padding: 14px 20px; border-radius: 12px; margin-bottom: 10px; font-size: 1.6rem; }
+.podium li.first { background: #ffd166; color: #1b2c47; font-size: 2.2rem; font-weight: 800; }
