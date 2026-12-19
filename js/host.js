@@ -1,23 +1,83 @@
 import { ensureUser } from "./firebase-init.js";
 import { loadFiles, validate, shuffle } from "./photos.js";
 import { points } from "./scoring.js";
+import { saveHost, loadHost, clearHost } from "./session.js";
 import {
-  createGame, watchPlayers, startRound, watchProgress, serverNow,
-  getPlayers, showReveal, endGame,
+  createGame, getGameMeta, getState, watchPlayers, startRound, watchProgress,
+  serverNow, getPlayers, showReveal, endGame,
 } from "./game-api.js";
 
 const $ = (id) => document.getElementById(id);
+const SECTIONS = ["prep", "lobby", "game", "reveal", "podium"];
+const showOnly = (id) => SECTIONS.forEach((s) => $(s).classList.toggle("hidden", s !== id));
+
 let photos = [];
 let user = null;
 let game = null;          // { code, order, secret, timerSec } : reste en mémoire de l'hôte
 let players = {};
 let voted = {};
 let round = -1, deadline = null, advancing = false, unsubProgress = null;
-let results = [], totals = {}, revealI = 0;
+let results = [], totals = {}, names = {}, revealI = 0;
+let saved = null, resumePhotos = [];
 
 ensureUser()
-  .then((u) => { user = u; refreshStatus(); })
+  .then(async (u) => { user = u; refreshStatus(); await checkSaved(); })
   .catch((e) => { $("status").textContent = "Erreur Firebase : " + e.message; });
+
+/* ---------- Reprise ---------- */
+async function checkSaved() {
+  saved = loadHost();
+  if (!saved) return;
+  const meta = await getGameMeta(saved.code);
+  if (!meta || meta.hostUid !== user.uid) { clearHost(); saved = null; return; }
+  $("resumeCode").textContent = saved.code;
+  $("resumeBox").classList.remove("hidden");
+}
+
+$("resumeFiles").addEventListener("change", (e) => {
+  resumePhotos = loadFiles(e.target.files);
+  const byName = new Map(resumePhotos.map((p) => [p.name, p]));
+  const missing = saved.order.filter((o) => !byName.has(o.name)).map((o) => o.name);
+  $("resumeStatus").innerHTML = missing.length
+    ? `<ul class="errors"><li>Photos introuvables : ${missing.map(escapeHtml).join(", ")}</li></ul>`
+    : `<p class="okmsg">✅ Les ${saved.order.length} photos sont là.</p>`;
+  $("resumeBtn").disabled = missing.length > 0;
+});
+
+$("resumeDrop").addEventListener("click", () => {
+  if (!confirm("Abandonner cette partie ? Les joueurs ne pourront plus la continuer.")) return;
+  clearHost();
+  saved = null;
+  $("resumeBox").classList.add("hidden");
+});
+
+$("resumeBtn").addEventListener("click", async () => {
+  $("resumeBtn").disabled = true;
+  try {
+    const byName = new Map(resumePhotos.map((p) => [p.name, p]));
+    game = {
+      code: saved.code,
+      timerSec: saved.timerSec,
+      order: saved.order.map((o) => o.id),
+      secret: Object.fromEntries(saved.order.map((o) => [o.id, { url: byName.get(o.name).url, year: o.year }])),
+    };
+    const state = (await getState(game.code)) || { phase: "lobby" };
+    showLobby(game.code);
+
+    if (state.phase === "playing") {
+      showOnly("game");
+      await goRound(state.roundIndex, state.roundDeadline ?? null);
+    } else if (state.phase === "reveal" || state.phase === "podium") {
+      round = -2;
+      await loadResults();
+      if (state.phase === "reveal") { showOnly("reveal"); await showStep(state.revealIndex ?? 0); }
+      else await showPodium();
+    }
+  } catch (e) {
+    $("resumeStatus").innerHTML = `<ul class="errors"><li>Erreur : ${escapeHtml(e.message)}</li></ul>`;
+    $("resumeBtn").disabled = false;
+  }
+});
 
 /* ---------- Préparation ---------- */
 $("files").addEventListener("change", (e) => {
@@ -72,6 +132,8 @@ $("create").addEventListener("click", async () => {
       order: shuffled.map((p) => p.id),
       secret: Object.fromEntries(shuffled.map((p) => [p.id, { url: p.url, year: p.year }])),
     };
+    // Table de reprise : uniquement dans le navigateur de l'hôte
+    saveHost({ code, timerSec, order: shuffled.map((p) => ({ id: p.id, name: p.name, year: p.year })) });
     showLobby(code);
   } catch (e) {
     $("status").textContent = "Erreur : " + e.message;
@@ -81,8 +143,7 @@ $("create").addEventListener("click", async () => {
 
 /* ---------- Lobby ---------- */
 function showLobby(code) {
-  $("prep").classList.add("hidden");
-  $("lobby").classList.remove("hidden");
+  showOnly("lobby");
   $("code").textContent = code;
 
   const url = new URL("play.html?code=" + code, location.href).href;
@@ -99,15 +160,14 @@ function showLobby(code) {
     $("players").innerHTML = list
       .map((x) => `<span class="chip ${x.connected ? "" : "off"}">${escapeHtml(x.name)}</span>`)
       .join("");
-    $("start").disabled = list.length < 1 || round >= 0;
+    $("start").disabled = list.length < 1 || round !== -1;
     check();
   });
 }
 
 /* ---------- Déroulement des manches ---------- */
 $("start").addEventListener("click", async () => {
-  $("lobby").classList.add("hidden");
-  $("game").classList.remove("hidden");
+  showOnly("game");
   await goRound(0);
 });
 
@@ -115,22 +175,23 @@ $("skip").addEventListener("click", () => {
   if (!advancing && round >= 0) { advancing = true; goRound(round + 1); }
 });
 
-async function goRound(i) {
+// resumeDeadline : undefined = nouvelle manche ; null ou nombre = reprise d'une manche en cours
+async function goRound(i, resumeDeadline) {
   unsubProgress?.();
   if (i >= game.order.length) {
     round = -2;
-    $("game").classList.add("hidden");
-    $("reveal").classList.remove("hidden");
+    showOnly("reveal");
     await beginReveal();
     return;
   }
+  const resuming = resumeDeadline !== undefined;
   round = i;
   voted = {};
-  deadline = game.timerSec > 0 ? serverNow() + game.timerSec * 1000 : null;
+  deadline = resuming ? resumeDeadline : game.timerSec > 0 ? serverNow() + game.timerSec * 1000 : null;
   $("photo").src = game.secret[game.order[i]].url;
   $("roundInfo").textContent = `Manche ${i + 1} / ${game.order.length}`;
   unsubProgress = watchProgress(game.code, i, (v) => { voted = v; check(); });
-  await startRound(game.code, i, deadline);
+  if (!resuming) await startRound(game.code, i, deadline);
   advancing = false;
 }
 
@@ -172,14 +233,15 @@ function computeResults(all) {
   return { res, names: Object.fromEntries(Object.entries(all).map(([u, p]) => [u, p.name])) };
 }
 
-let names = {};
+async function loadResults() {
+  const out = computeResults(await getPlayers(game.code));
+  results = out.res;
+  names = out.names;
+}
 
 async function beginReveal() {
   await new Promise((r) => setTimeout(r, 1500)); // laisse arriver un éventuel dernier vote
-  const all = await getPlayers(game.code);
-  const out = computeResults(all);
-  results = out.res;
-  names = out.names;
+  await loadResults();
   await showStep(0);
 }
 
@@ -217,8 +279,7 @@ $("rvNext").addEventListener("click", async () => {
 
 async function showPodium() {
   await endGame(game.code, totals);
-  $("reveal").classList.add("hidden");
-  $("podium").classList.remove("hidden");
+  showOnly("podium");
 
   const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
   let rank = 0, prev = null;
@@ -230,6 +291,11 @@ async function showPodium() {
     })
     .join("");
 }
+
+$("newGame").addEventListener("click", () => {
+  clearHost();
+  location.reload();
+});
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

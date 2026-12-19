@@ -28,3 +28,6 @@ button:disabled { opacity:.4; cursor:not-allowed; }
 .podium { list-style: none; padding: 0; max-width: 600px; }
 .podium li { display: flex; justify-content: space-between; background: var(--card); padding: 14px 20px; border-radius: 12px; margin-bottom: 10px; font-size: 1.6rem; }
 .podium li.first { background: #ffd166; color: #1b2c47; font-size: 2.2rem; font-weight: 800; }
+.resume { background: var(--card); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.resume h2 { margin-top: 0; }
+button.secondary { background: transparent; border: 2px solid var(--text); color: var(--text); margin-left: 8px; }

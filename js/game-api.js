@@ -132,3 +132,7 @@ export function watchReveal(code, i, callback) {
 export function watchTotals(code, callback) {
   return onValue(ref(db, `games/${code}/totals`), (s) => callback(s.val()));
 }
+export async function getState(code) {
+  const snap = await get(ref(db, `games/${code}/state`));
+  return snap.val();
+}

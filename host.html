@@ -11,6 +11,14 @@
 <main>
   <main>
   <section id="prep">
+    <div id="resumeBox" class="resume hidden">
+        <h2>↩️ Reprendre la partie <span id="resumeCode"></span></h2>
+        <p>Sélectionne <strong>le même dossier de photos</strong> que tout à l'heure :</p>
+        <input type="file" id="resumeFiles" accept="image/*" multiple>
+        <div id="resumeStatus"></div>
+        <button id="resumeBtn" disabled>Reprendre la partie</button>
+        <button id="resumeDrop" class="secondary">Abandonner cette partie</button>
+</div>
     <h1>📸 Préparation de la partie</h1>
     <p>Choisis tes photos (nom du fichier commençant par l'année, ex. <code>2015_noel.jpg</code>).</p>
     <input type="file" id="files" accept="image/*" multiple>
@@ -62,6 +70,7 @@
 <section id="podium" class="hidden">
   <h1>🏆 Podium final</h1>
   <ol id="podiumList" class="podium"></ol>
+  <p><button id="newGame" class="secondary">Nouvelle partie</button></p>
 </section>
 </main>
 <script type="module" src="js/host.js"></script>
