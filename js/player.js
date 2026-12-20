@@ -18,6 +18,7 @@ let total = 0;
 let player = null;
 let state = {};
 let selected = null;
+navigator.vibrate?.(60);
 let selectedRound = null;
 let submitting = false;
 let reveal = null, revealIdx = null, unsubReveal = null;

@@ -6,6 +6,8 @@ import {
   createGame, getGameMeta, getState, watchPlayers, startRound, watchProgress,
   serverNow, getPlayers, showReveal, endGame,
 } from "./game-api.js";
+import { startSnow, confetti } from "./fx.js";
+startSnow();
 
 const $ = (id) => document.getElementById(id);
 const SECTIONS = ["prep", "lobby", "game", "reveal", "podium"];
@@ -188,7 +190,7 @@ async function goRound(i, resumeDeadline) {
   round = i;
   voted = {};
   deadline = resuming ? resumeDeadline : game.timerSec > 0 ? serverNow() + game.timerSec * 1000 : null;
-  $("photo").src = game.secret[game.order[i]].url;
+  setPhoto($("photo"), game.secret[game.order[i]].url);
   $("roundInfo").textContent = `Manche ${i + 1} / ${game.order.length}`;
   unsubProgress = watchProgress(game.code, i, (v) => { voted = v; check(); });
   if (!resuming) await startRound(game.code, i, deadline);
@@ -208,9 +210,9 @@ function check() {
 
 setInterval(() => {
   if (round < 0) return;
-  $("countdown").textContent = deadline
-    ? "⏱ " + Math.max(0, Math.ceil((deadline - serverNow()) / 1000))
-    : "";
+  const left = deadline ? Math.max(0, Math.ceil((deadline - serverNow()) / 1000)) : null;
+  $("countdown").textContent = left === null ? "" : "⏱ " + left;
+  $("countdown").classList.toggle("urgent", left !== null && left <= 5);
   check();
 }, 250);
 
@@ -252,8 +254,10 @@ async function showStep(i) {
   await showReveal(game.code, i, { year: r.year, scores });
 
   $("rvInfo").textContent = `Photo ${i + 1} / ${results.length}`;
-  $("rvYear").textContent = r.year;
-  $("rvPhoto").src = r.url;
+  const y = $("rvYear");
+  y.textContent = r.year;
+  y.classList.remove("pop"); void y.offsetWidth; y.classList.add("pop");
+  setPhoto($("rvPhoto"), r.url);
   $("rvRows").innerHTML = r.rows
     .map((x) => {
       const d = x.vote === null ? null : Math.abs(x.vote - r.year);
@@ -296,7 +300,12 @@ $("newGame").addEventListener("click", () => {
   clearHost();
   location.reload();
 });
-
+function setPhoto(img, url) {
+  img.classList.remove("enter");
+  img.src = url;
+  void img.offsetWidth; // force le navigateur à rejouer l'animation
+  img.classList.add("enter");
+}
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }

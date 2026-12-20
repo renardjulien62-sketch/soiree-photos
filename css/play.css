@@ -1,14 +1,24 @@
-.narrow { max-width: 480px; }
-.narrow input { width: 100%; padding: 14px; font: inherit; font-size: 1.4rem; border-radius: 10px; border: 0; margin: 8px 0 16px; text-align: center; }
-.narrow button { width: 100%; font-size: 1.1rem; }
-.muted { opacity: .7; }
-.muted a { color: inherit; }
+.narrow { max-width: 480px; padding-top: 56px; }
+.narrow h1 { font-size: 2.2rem; }
+.narrow input {
+  width: 100%; padding: 14px; font: inherit; font-size: 1.4rem; font-weight: 700; border-radius: 14px;
+  border: 2px solid var(--card-b); margin: 8px 0 16px; text-align: center; background: rgba(255, 255, 255, .95); color: #1b2c47;
+}
+.narrow button { width: 100%; font-size: 1.15rem; }
+.muted { opacity: .75; }
 .err { color: #ffb3b3; min-height: 1.4em; }
-.years { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
-.year { background: var(--card); border-radius: 8px; padding: 10px 0; text-align: center; font-weight: 600; }
-.badge { display: inline-block; background: var(--ok); border-radius: 20px; padding: 4px 12px; font-size: .9rem; }
-.year { cursor: pointer; border: 2px solid transparent; }
-.year.sel { background: var(--accent); }
+
+.badge { display: inline-block; background: var(--ok); border-radius: 999px; padding: 4px 14px; font-size: .9rem; font-weight: 800; }
+.timer { font-weight: 800; margin-left: 10px; color: var(--gold); font-size: 1.2rem; }
+#msg { font-size: 1.15rem; min-height: 2.6em; }
+
+.years { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 80px; }
+.year {
+  background: var(--card); border: 2px solid var(--card-b); border-radius: 14px;
+  padding: 14px 0; text-align: center; font-weight: 800; font-size: 1.1rem;
+  cursor: pointer; transition: transform .12s, background .12s; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.year:active { transform: scale(.94); }
+.year.sel { background: var(--gold); color: #3a2400; border-color: #fff; transform: scale(1.07); box-shadow: 0 0 18px rgba(255, 209, 102, .7); }
 .year.locked { opacity: .35; cursor: default; }
-.timer { font-weight: 700; margin-left: 8px; }
-.sticky { position: sticky; bottom: 12px; }
+.sticky { position: sticky; bottom: 14px; z-index: 3; }
