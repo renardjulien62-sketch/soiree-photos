@@ -73,7 +73,7 @@ $("resumeBtn").addEventListener("click", async () => {
       round = -2;
       await loadResults();
       if (state.phase === "reveal") { showOnly("reveal"); await showStep(state.revealIndex ?? 0); }
-      else await showPodium();
+      else await showPodium(state.podiumDone === true);
     }
   } catch (e) {
     $("resumeStatus").innerHTML = `<ul class="errors"><li>Erreur : ${escapeHtml(e.message)}</li></ul>`;
@@ -276,27 +276,86 @@ $("rvNext").addEventListener("click", async () => {
   $("rvNext").disabled = true;
   try {
     if (revealI < results.length - 1) await showStep(revealI + 1);
-    else await showPodium();
+    else await showPodium(state.podiumDone === true);
   } finally {
     $("rvNext").disabled = false;
   }
 });
 
-async function showPodium() {
-  await endGame(game.code, totals);
+let podiumRows = [], podiumShown = 0;
+
+function podiumLi(r, fresh) {
+  const medal = r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank + ".";
+  const li = document.createElement("li");
+  li.className = (r.rank === 1 ? "first " : "") + (fresh ? "fresh" : "");
+  li.innerHTML = `<span>${medal} ${escapeHtml(names[r.uid] || "?")}</span><span>${r.total} pts</span>`;
+  return li;
+}
+
+function updatePodiumButton() {
+  const left = podiumRows.length - podiumShown;
+  $("podiumNext").textContent = left === 1 ? "Révéler le vainqueur 🏆" : "Joueur suivant";
+  $("podiumHint").textContent = left === 1
+    ? "Plus qu'un joueur…"
+    : `Encore ${left} joueurs à dévoiler, du dernier au premier.`;
+}
+
+function endPodiumUI() {
+  $("podiumNext").classList.add("hidden");
+  $("newGame").classList.remove("hidden");
+  $("podiumHint").textContent = "";
+}
+
+async function showPodium(alreadyDone = false) {
   showOnly("podium");
-  confetti();
 
   const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
   let rank = 0, prev = null;
-  $("podiumList").innerHTML = sorted
-    .map(([uid, total], idx) => {
-      if (total !== prev) { rank = idx + 1; prev = total; }
-      const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank + ".";
-      return `<li class="${rank === 1 ? "first" : ""}"><span>${medal} ${escapeHtml(names[uid] || "?")}</span><span>${total} pts</span></li>`;
-    })
-    .join("");
+  podiumRows = sorted.map(([uid, total], idx) => {
+    if (total !== prev) { rank = idx + 1; prev = total; }
+    return { uid, total, rank };
+  });
+
+  const list = $("podiumList");
+  list.innerHTML = "";
+  $("podiumNext").classList.remove("hidden");
+  $("newGame").classList.add("hidden");
+
+  if (alreadyDone) {
+    // Reprise après la fin : tout est déjà révélé, on affiche le classement complet
+    podiumShown = podiumRows.length;
+    podiumRows.forEach((r) => list.append(podiumLi(r, false)));
+    endPodiumUI();
+    return;
+  }
+
+  podiumShown = 0;
+  updatePodiumButton();
+  await startPodium(game.code);
 }
+
+$("podiumNext").addEventListener("click", async () => {
+  if (podiumShown >= podiumRows.length) return;
+  $("podiumNext").disabled = true;
+  try {
+    // On part de la fin du classement : dernier d'abord, vainqueur en dernier
+    const row = podiumRows[podiumRows.length - 1 - podiumShown];
+    podiumShown++;
+    $("podiumList").prepend(podiumLi(row, true));
+    if (row.rank === 1) confetti();
+
+    if (podiumShown >= podiumRows.length) {
+      endPodiumUI();
+      await finishPodium(game.code, totals);
+    } else {
+      updatePodiumButton();
+    }
+  } catch (e) {
+    $("podiumHint").textContent = "Erreur : " + e.message;
+  } finally {
+    $("podiumNext").disabled = false;
+  }
+});
 
 $("newGame").addEventListener("click", () => {
   clearHost();
