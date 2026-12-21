@@ -18,7 +18,7 @@ let total = 0;
 let player = null;
 let state = {};
 let selected = null;
-navigator.vibrate?.(60);
+navigator.vibrate?.(60);  
 let selectedRound = null;
 let submitting = false;
 let reveal = null, revealIdx = null, unsubReveal = null;
@@ -180,10 +180,11 @@ function render() {
   const showGrid = state.phase === "lobby" || playing;
   $("yearsTitle").classList.toggle("hidden", !showGrid);
   $("years").classList.toggle("hidden", !showGrid);
-  $("years").innerHTML = rem
-    .map((y) => `<div class="year ${open ? "" : "locked"} ${sel === y ? "sel" : ""}" data-y="${y}">${y}</div>`)
+    const counts = new Map();
+  for (const y of rem) counts.set(y, (counts.get(y) || 0) + 1); // rem est trié
+  $("years").innerHTML = [...counts]
+    .map(([y, n]) => `<div class="year ${open ? "" : "locked"} ${sel === y ? "sel" : ""}" data-y="${y}">${y}${n > 1 ? `<small class="x">×${n}</small>` : ""}</div>`)
     .join("");
-
   const btn = $("voteBtn");
   btn.classList.toggle("hidden", !playing);
   btn.disabled = !(open && sel !== null);

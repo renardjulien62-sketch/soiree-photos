@@ -27,14 +27,13 @@ export function validate(photos) {
   const missing = photos.filter((p) => !p.year);
   if (missing.length) errors.push(`${missing.length} photo(s) sans année : renseigne-la dans la case.`);
 
-  const seen = new Map();
+    const counts = new Map();
   for (const p of photos) {
-    if (!p.year) continue;
-    if (!seen.has(p.year)) seen.set(p.year, []);
-    seen.get(p.year).push(p.name);
+    if (p.year) counts.set(p.year, (counts.get(p.year) || 0) + 1);
   }
-  for (const [year, names] of seen) {
-    if (names.length > 1) errors.push(`Année ${year} en double : ${names.join(", ")}.`);
+  const multi = [...counts].filter(([, n]) => n > 1).sort((a, b) => a[0] - b[0]);
+  if (multi.length) {
+    warnings.push("Années avec plusieurs photos : " + multi.map(([y, n]) => `${y} (×${n})`).join(", "));
   }
   return { errors, warnings };
 }

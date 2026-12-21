@@ -22,3 +22,4 @@
 .year.sel { background: var(--gold); color: #3a2400; border-color: #fff; transform: scale(1.07); box-shadow: 0 0 18px rgba(255, 209, 102, .7); }
 .year.locked { opacity: .35; cursor: default; }
 .sticky { position: sticky; bottom: 14px; z-index: 3; }
+.year .x { display: block; font-size: .7em; opacity: .85; margin-top: 2px; }
