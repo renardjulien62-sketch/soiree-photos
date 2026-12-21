@@ -116,3 +116,35 @@ button.secondary { background: transparent; border: 2px solid var(--text); box-s
 }
 .hint { font-size: 1.3rem; opacity: .85; }
 .podium li.fresh { animation: pop .7s cubic-bezier(.2, 1.4, .4, 1); }
+/* Cadre unique pour toutes les photos : même taille, quel que soit le format */
+:root { --photo-h: 60vh; }
+
+.photo,
+.reveal-layout .photo {
+  height: var(--photo-h);
+  width: calc(var(--photo-h) * 4 / 3);
+  max-width: 100%;
+  max-height: none;
+  object-fit: contain;   /* photo entière, sans rognage, centrée dans le cadre */
+  background: #fff;
+}
+
+/* Révélation : photo à gauche, scores à droite, sur une seule ligne */
+.reveal-layout {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 32px;
+}
+.reveal-layout .photo { flex: 0 0 auto; margin: 0; align-self: center; }
+.rows {
+  flex: 1 1 0;
+  min-width: 0;
+  max-height: var(--photo-h);
+  overflow-y: auto;      /* garde-fou si beaucoup de joueurs */
+}
+
+/* Écran étroit ou vertical : on repasse en colonne */
+@media (max-width: 900px) {
+  .reveal-layout { flex-wrap: wrap; }
+  .rows { max-height: none; }
+}
