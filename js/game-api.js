@@ -141,3 +141,12 @@ export async function getState(code) {
   const snap = await get(ref(db, `games/${code}/state`));
   return snap.val();
 }
+// Le podium commence : les téléphones passent en mode suspense (pas encore de totaux)
+export function startPodium(code) {
+  return update(ref(db, `games/${code}`), { "state/phase": "podium", "state/podiumDone": false });
+}
+
+// Dernier joueur révélé : on publie les totaux, les téléphones affichent leur rang
+export function finishPodium(code, totals) {
+  return update(ref(db, `games/${code}`), { totals, "state/podiumDone": true });
+}

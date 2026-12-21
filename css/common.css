@@ -114,3 +114,5 @@ button.secondary { background: transparent; border: 2px solid var(--text); box-s
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; }
 }
+.hint { font-size: 1.3rem; opacity: .85; }
+.podium li.fresh { animation: pop .7s cubic-bezier(.2, 1.4, .4, 1); }

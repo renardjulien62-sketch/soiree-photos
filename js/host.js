@@ -4,7 +4,7 @@ import { points } from "./scoring.js";
 import { saveHost, loadHost, clearHost } from "./session.js";
 import {
   createGame, getGameMeta, getState, watchPlayers, startRound, watchProgress,
-  serverNow, getPlayers, showReveal, endGame,
+  serverNow, getPlayers, showReveal, startPodium, finishPodium,
 } from "./game-api.js";
 import { startSnow, confetti } from "./fx.js";
 startSnow();
@@ -110,12 +110,13 @@ function renderGrid() {
 }
 
 function refreshStatus() {
-  const { errors } = validate(photos);
+  const { errors, warnings } = validate(photos);
   const box = $("status");
   if (!photos.length) { box.innerHTML = ""; $("create").disabled = true; return; }
+  const info = warnings.map((w) => `<p class="okmsg">ℹ️ ${escapeHtml(w)}</p>`).join("");
   box.innerHTML = errors.length
-    ? `<ul class="errors">${errors.map((e) => `<li>${e}</li>`).join("")}</ul>`
-    : `<p class="okmsg">✅ ${photos.length} photos, ${photos.length} années uniques. Prêt !</p>`;
+    ? `<ul class="errors">${errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("")}</ul>${info}`
+    : `<p class="okmsg">✅ ${photos.length} photos, prêt !</p>${info}`;
   $("create").disabled = errors.length > 0 || !user;
 }
 
@@ -284,6 +285,7 @@ $("rvNext").addEventListener("click", async () => {
 async function showPodium() {
   await endGame(game.code, totals);
   showOnly("podium");
+  confetti();
 
   const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
   let rank = 0, prev = null;
