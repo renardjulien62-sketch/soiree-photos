@@ -276,7 +276,7 @@ $("rvNext").addEventListener("click", async () => {
   $("rvNext").disabled = true;
   try {
     if (revealI < results.length - 1) await showStep(revealI + 1);
-    else await showPodium(state.podiumDone === true);
+    else await showPodium();
   } finally {
     $("rvNext").disabled = false;
   }
