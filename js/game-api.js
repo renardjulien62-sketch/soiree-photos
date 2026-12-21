@@ -100,9 +100,14 @@ export function watchProgress(code, roundIndex, callback) {
 
 // Vote atomique : vote + année retirée du stock + "a voté", en une seule écriture
 export function submitVote(code, uid, roundIndex, year, remaining) {
+  const next = [...remaining];
+  const idx = next.indexOf(year);
+  if (idx !== -1) next.splice(idx, 1); // retire UNE seule occurrence
+  console.log("submitVote v2 : avant", remaining, "après", next);
+
   return update(ref(db, `games/${code}`), {
     [`players/${uid}/votes/${roundIndex}`]: { year, r: remaining.length, at: serverTimestamp() },
-    [`players/${uid}/remaining`]: remaining.filter((y) => y !== year),
+    [`players/${uid}/remaining`]: next,
     [`progress/${roundIndex}/${uid}`]: true,
   });
 }
